@@ -1,5 +1,6 @@
 using System;
 using BookStoreAPI.Model;
+using BookStoreAPI.Model.CustomFilters;
 using BookStoreAPI.Repository;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,11 +16,10 @@ namespace BookStoreAPI.Controllers
             return Ok(BooksRepository.GetAllBooks());
         }
         [HttpGet("{id}")]
+        [ValidationBookIdFilter]
         public ActionResult<Book> GetBookById([FromRoute] int id)
         {
-            if(BooksRepository.CheckIfBookExist(id))
-            {
-                Book? matchedBook = BooksRepository.GetBookById(id);
+             Book? matchedBook = BooksRepository.GetBookById(id);
                 if(matchedBook == null)
                 {
                     return NotFound();
@@ -28,11 +28,6 @@ namespace BookStoreAPI.Controllers
                 {
                     return Ok(matchedBook);
                 }
-            }
-            else
-            {
-                return NotFound();
-            }
         }
         [HttpPost]
         public ActionResult<Book> CreateBook([FromBody] Book book)
@@ -45,23 +40,21 @@ namespace BookStoreAPI.Controllers
             return CreatedAtAction(nameof(GetBookById),new {Id = book.BookId},book);
 
         }
-        [HttpPut]
-        public ActionResult<Book> UpdateBook([FromBody] Book book)
+        [HttpPut("{id}")]
+        [ValidationBookIdFilter]
+        public ActionResult<Book> UpdateBook([FromBody] Book book,[FromRoute] int id)
         {
-            if(!BooksRepository.CheckIfBookExist(book.BookId))
+            if(id != book.BookId)
             {
-                return NotFound();
+                return BadRequest();
             }
             BooksRepository.UpdateBook(book);
             return NoContent();
         }
         [HttpDelete("{id}")]
+        [ValidationBookIdFilter]
         public ActionResult<Book> DeleteBook([FromRoute]int id)
         {
-            if(!BooksRepository.CheckIfBookExist(id))
-            {
-                return NotFound();
-            }
             BooksRepository.DeleteBook(id);
             return NoContent();
         }
