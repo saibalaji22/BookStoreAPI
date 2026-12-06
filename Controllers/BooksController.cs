@@ -10,11 +10,16 @@ namespace BookStoreAPI.Controllers
     [Route("/api/[controller]")]
     public class BooksController: ControllerBase
     {
-        [HttpGet]
-        public ActionResult<List<Book>> GetAllBooks()
-        {
-            return Ok(BooksRepository.GetAllBooks());
-        }
+       [HttpGet]
+public ActionResult<List<Book>> GetAllBooks([FromQuery] string? author)
+{
+    if (!string.IsNullOrWhiteSpace(author))
+    {
+        return Ok(BooksRepository.GetBookByAuthor(author));
+    }
+
+    return Ok(BooksRepository.GetAllBooks());
+}
         [HttpGet("{id}")]
         [ValidationBookIdFilter]
         public ActionResult<Book> GetBookById([FromRoute] int id)
@@ -29,6 +34,8 @@ namespace BookStoreAPI.Controllers
                     return Ok(matchedBook);
                 }
         }
+
+       
         [HttpPost]
         public ActionResult<Book> CreateBook([FromBody] Book book)
         {

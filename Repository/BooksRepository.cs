@@ -45,6 +45,12 @@ namespace BookStoreAPI.Repository
         {
             bookList.RemoveAll((book) => book.BookId == id);
         }
+        public static List<Book> GetBookByAuthor(string author)
+        {
+            return bookList
+        .Where(book => book.Author.Contains(author, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+        }
 
     }
 }
